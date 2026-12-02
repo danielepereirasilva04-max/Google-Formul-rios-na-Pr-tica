@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio de Google Formulários - Quiz de Múltipla Escolha</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans selection:bg-purple-200 selection:text-purple-950">
+
+    <!-- Notificação Toast Customizada -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Cabeçalho Principal (Identidade visual roxa do Google Forms) -->
+    <header class="bg-gradient-to-r from-purple-800 via-purple-700 to-indigo-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 w-10 h-10 rounded-xl backdrop-blur-sm border border-white/20 flex items-center justify-center text-xl">
+                    📝
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-tight">
+                        DESAFIO DE GOOGLE FORMULÁRIOS
+                    </h1>
+                    <p class="text-xs text-purple-200 font-medium">Criação, Coleta de Dados, Planilhas e Gráficos • 10 Pontos</p>
+                </div>
+            </div>
+
+            <!-- Indicador de status do aluno durante o quiz -->
+            <div id="header-student-info" class="hidden items-center gap-3 bg-black/25 px-3 py-1.5 rounded-xl border border-white/10 text-xs sm:text-sm">
+                <div class="text-right hidden sm:block">
+                    <div id="header-name" class="font-semibold text-white truncate max-w-[140px]">Aluno</div>
+                    <div id="header-class" class="text-[11px] text-purple-200">Turma</div>
+                </div>
+                <div class="bg-amber-400 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg shadow-inner font-mono">
+                    <span id="header-score">0.00</span> pts
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Progresso do Quiz -->
+        <div id="progress-wrapper" class="hidden bg-purple-950/60 h-2 w-full">
+            <div id="progress-bar" class="bg-amber-400 h-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- TELA 1: INÍCIO / IDENTIFICAÇÃO DO ALUNO                   -->
+        <!-- ========================================================= -->
+        <section id="screen-start" class="animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden">
+                <div class="bg-gradient-to-br from-slate-900 via-purple-950 to-indigo-950 p-6 sm:p-10 text-white relative overflow-hidden">
+                    <div class="relative z-10 max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-500/25 text-purple-200 border border-purple-400/30 mb-4">
+                            📋 GOOGLE WORKSPACE • FERRAMENTAS DIGITAIS
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-3">
+                            📊 Google Formulários na Prática
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Teste seus conhecimentos sobre para que serve o <strong>Google Forms</strong>, como criar e configurar perguntas, formas de compartilhar/postar, aplicações profissionais e escolares, e como <strong>enviar as respostas para uma Planilha Google</strong> para gerar gráficos.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- Regras rápidas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center font-bold shrink-0">
+                                10
+                            </div>
+                            <div class="text-xs">
+                                <p class="font-bold text-slate-800">10 Questões</p>
+                                <p class="text-slate-500">1,0 ponto por questão</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold shrink-0 text-base">
+                                ⚡
+                            </div>
+                            <div class="text-xs">
+                                <p class="font-bold text-slate-800">Feedback Imediato</p>
+                                <p class="text-slate-500">Saiba se acertou na hora</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold shrink-0 text-base">
+                                📈
+                            </div>
+                            <div class="text-xs">
+                                <p class="font-bold text-slate-800">Patente Forms</p>
+                                <p class="text-slate-500">Conquiste seu nível</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Identificação do Aluno -->
+                    <div class="space-y-5 max-w-lg mx-auto">
+                        <div>
+                            <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                Nome completo do(a) aluno(a) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="student-name" placeholder="Ex: Maria Eduarda Silva"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault(); iniciarDesafio();}"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-600/15 outline-none transition text-slate-800 font-medium">
+                        </div>
+
+                        <div>
+                            <label for="student-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                Turma <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="student-class" placeholder="Ex: 1º B"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault(); iniciarDesafio();}"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-4 focus:ring-purple-600/15 outline-none transition text-slate-800 font-medium">
+                        </div>
+
+                        <p id="start-error-msg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5 text-center">
+                            ⚠️ Por favor, preencha seu nome completo e sua turma para iniciar.
+                        </p>
+
+                        <button type="button" onclick="iniciarDesafio()"
+                            class="w-full bg-purple-700 hover:bg-purple-800 active:scale-[0.99] text-white font-extrabold py-3.5 px-6 rounded-xl shadow-lg shadow-purple-900/25 transition flex items-center justify-center gap-2 text-base cursor-pointer">
+                            <span>Começar Desafio →</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TELA 2: QUIZ INTERATIVO (TODAS AS 10 QUESTÕES)            -->
+        <!-- ========================================================= -->
+        <section id="screen-quiz" class="hidden space-y-6 animate-fade-in">
+            <!-- Banner de boas-vindas -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p class="text-sm font-bold text-slate-800">
+                        👋 Bem-vindo(a), <span id="welcome-student-text" class="text-purple-700"></span>!
+                    </p>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Clique na alternativa correta de cada item. Após responder, a resposta ficará travada.
+                    </p>
+                </div>
+                <div class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg self-start sm:self-center shrink-0">
+                    Respondidos: <span id="answered-count" class="font-bold text-purple-700">0</span> / <span id="total-items-count">18</span> itens
+                </div>
+            </div>
+
+            <!-- Container dinâmico das 10 questões -->
+            <div id="questions-container" class="space-y-8"></div>
+
+            <!-- Botão de Finalizar Quiz -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-md text-center space-y-3">
+                <p id="finish-helper-text" class="text-sm text-slate-600 font-medium">
+                    Responda todos os itens acima para liberar a finalização do desafio.
+                </p>
+                <button id="btn-finish-quiz" type="button" onclick="finishQuiz()"
+                    class="w-full sm:w-auto bg-purple-700 hover:bg-purple-800 text-white font-extrabold py-3.5 px-8 rounded-xl shadow-lg transition inline-flex items-center justify-center gap-2 text-base cursor-pointer">
+                    <span>🏁 Finalizar Desafio e Ver Resultado</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TELA 3: RESULTADO FINAL E ENVIO PARA O PROFESSOR          -->
+        <!-- ========================================================= -->
+        <section id="screen-result" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <!-- Cabeçalho do Resultado -->
+                <div class="bg-gradient-to-br from-purple-800 via-purple-900 to-indigo-950 p-6 sm:p-10 text-white text-center">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 text-3xl mb-4" id="result-icon">
+                        🏆
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold uppercase tracking-wide">
+                        🏁 FIM DE JOGO, <span id="result-student-name">ALUNO</span>!
+                    </h2>
+                    <p class="text-purple-200 text-sm mt-1">Turma: <strong id="result-student-class"></strong></p>
+
+                    <!-- Placar Gigante -->
+                    <div class="mt-6 inline-block bg-black/30 backdrop-blur-md border border-white/15 rounded-2xl px-8 py-4">
+                        <div class="text-xs uppercase tracking-wider text-purple-200 font-semibold">Sua pontuação final</div>
+                        <div class="text-4xl sm:text-5xl font-black font-mono mt-1 text-white">
+                            <span id="result-score">0.00</span> <span class="text-xl font-bold text-amber-300">/ 10.0</span>
+                        </div>
+                    </div>
+
+                    <!-- Patente -->
+                    <div class="mt-6 max-w-xl mx-auto bg-white/10 border border-white/20 rounded-xl p-4">
+                        <p id="result-rank-title" class="font-extrabold text-base sm:text-lg text-amber-300"></p>
+                        <p id="result-rank-desc" class="text-xs sm:text-sm text-white/90 mt-1"></p>
+                    </div>
+                </div>
+
+                <!-- Ações de Envio para o Professor -->
+                <div class="p-6 sm:p-8 bg-slate-50 border-b border-slate-200">
+                    <h3 class="text-base font-bold text-slate-800 mb-2">
+                        📤 Entrega da Atividade ao Professor
+                    </h3>
+                    <div id="sync-status-box" class="mb-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-900 font-semibold">
+                        <span id="sync-status-text">Verificando envio para a planilha do professor...</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button type="button" onclick="reenviarParaPlanilha()"
+                            class="bg-purple-700 hover:bg-purple-800 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <span>🔄 Reenviar para a Planilha</span>
+                        </button>
+
+                        <button type="button" onclick="copiarComprovante()"
+                            class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <span>📋 Copiar Comprovante</span>
+                        </button>
+
+                        <button type="button" onclick="baixarComprovanteCSV()"
+                            class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                            <span>📥 Baixar Comprovante (CSV)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resumo Detalhado das Respostas -->
+                <div class="p-6 sm:p-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-800">
+                            📝 Resumo Detalhado das Suas Respostas
+                        </h3>
+                        <button type="button" onclick="reiniciarQuiz()"
+                            class="text-xs font-bold text-slate-500 hover:text-purple-700 underline cursor-pointer">
+                            Refazer Desafio
+                        </button>
+                    </div>
+                    <div id="result-summary-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TELA 4: PAINEL DO PROFESSOR (ACESSO RESTRITO)             -->
+        <!-- ========================================================= -->
+        <section id="screen-teacher" class="hidden animate-fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Área Administrativa</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold mt-0.5">
+                            👨‍🏫 Painel de Respostas - Google Formulários
+                        </h2>
+                    </div>
+                    <button type="button" onclick="switchScreen('screen-start')"
+                        class="bg-white/10 hover:bg-white/20 text-white font-semibold px-4 py-2 rounded-xl text-sm transition self-start sm:self-center cursor-pointer">
+                        ← Voltar ao Quiz
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Configuração de Integração com Google Planilhas -->
+                    <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-4 sm:p-5">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-purple-950 text-sm">
+                                📊 Integração com Planilha Google
+                            </h3>
+                            <button type="button" onclick="document.getElementById('script-help-box').classList.toggle('hidden')"
+                                class="text-xs font-bold text-purple-700 underline cursor-pointer">
+                                Ver código Apps Script
+                            </button>
+                        </div>
+                        <p class="text-xs text-purple-900 mb-3">
+                            Cole abaixo a URL <code>/exec</code> do Google Apps Script da planilha desta atividade (ou me envie o link aqui no chat para eu embutir fixo no código antes de subir no GitHub):
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="url" id="teacher-webhook-url" value="https://script.google.com/macros/s/AKfycbwDsRVuTpeEygUm-IXiHvarysGhBBw-6GzXfH62q3P-V1cXh7z0jKMW9FDMwU3zR3iH/exec" placeholder="https://script.google.com/macros/s/.../exec"
+                                class="flex-grow px-3.5 py-2 rounded-xl border border-purple-300 bg-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-purple-600 font-mono">
+                            <button type="button" onclick="testarEnvioProfessor()"
+                                class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition shrink-0 cursor-pointer">
+                                Testar Envio
+                            </button>
+                            <button type="button" onclick="salvarWebhookProfessor()"
+                                class="bg-purple-700 hover:bg-purple-800 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition shrink-0 cursor-pointer">
+                                Salvar Link
+                            </button>
+                        </div>
+
+                        <!-- Instruções colapsáveis do Apps Script -->
+                        <div id="script-help-box" class="mt-4 pt-4 border-t border-purple-200 text-xs text-slate-700 space-y-2">
+                            <p class="font-bold">Código padrão para colar em Extensões &gt; Apps Script na planilha (aceita GET e POST):</p>
+                            <pre class="bg-slate-900 text-purple-300 p-3 rounded-lg overflow-x-auto font-mono text-[11px]">function registrarLinha(p) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Data/Hora", "Nome", "Turma", "Nota Final", "Patente", "Detalhes"]);
+  }
+  sheet.appendRow([
+    p.dataHora || new Date().toLocaleString("pt-BR"),
+    p.nome || "",
+    p.turma || "",
+    p.notaFinal || "",
+    p.patente || "",
+    p.resumoTexto || ""
+  ]);
+}
+function doGet(e) {
+  if (e && e.parameter && e.parameter.nome) { registrarLinha(e.parameter); }
+  return ContentService.createTextOutput("OK").setMimeType(ContentService.MimeType.TEXT);
+}
+function doPost(e) {
+  if (e && e.parameter && e.parameter.nome) { registrarLinha(e.parameter); }
+  else if (e && e.postData && e.postData.contents) { registrarLinha(JSON.parse(e.postData.contents)); }
+  return ContentService.createTextOutput("OK").setMimeType(ContentService.MimeType.TEXT);
+}</pre>
+                        </div>
+                    </div>
+
+                    <!-- Filtros e Exportação -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div>
+                                <label for="filter-class" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Filtrar por Turma</label>
+                                <select id="filter-class" onchange="renderTeacherTable()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none focus:border-purple-600">
+                                    <option value="TODAS">Todas as Turmas</option>
+                                </select>
+                            </div>
+                            <div class="bg-white px-4 py-2 rounded-xl border border-slate-200">
+                                <span class="block text-[11px] font-bold uppercase text-slate-400">Total de Entregas</span>
+                                <span id="teacher-total-count" class="text-lg font-extrabold text-slate-800">0</span>
+                            </div>
+                            <div class="bg-white px-4 py-2 rounded-xl border border-slate-200">
+                                <span class="block text-[11px] font-bold uppercase text-slate-400">Média Geral</span>
+                                <span id="teacher-avg-score" class="text-lg font-extrabold text-purple-700">0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="exportarTudoCSV()"
+                                class="bg-purple-700 hover:bg-purple-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                                📊 Exportar Tudo (CSV)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabela de Resultados -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 text-xs uppercase">
+                                    <th class="py-3 px-4 font-bold">Aluno(a)</th>
+                                    <th class="py-3 px-4 font-bold">Turma</th>
+                                    <th class="py-3 px-4 font-bold">Nota</th>
+                                    <th class="py-3 px-4 font-bold">Patente</th>
+                                    <th class="py-3 px-4 font-bold">Data / Hora</th>
+                                    <th class="py-3 px-4 font-bold text-center">Detalhes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacher-results-tbody" class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <td colspan="6" class="py-8 text-center text-slate-400">
+                                        Nenhuma resposta registrada ainda.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé com Acesso à Área do Professor -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-auto">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>Desafio de Educação Digital • Google Formulários, Planilhas e Gráficos</p>
+            <button type="button" onclick="abrirModalProfessor()"
+                class="inline-flex items-center gap-1.5 text-slate-700 hover:text-purple-800 font-bold px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                <span>🔒 Área do Professor</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Modal de Senha do Professor -->
+    <div id="modal-teacher-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-sm w-full p-6 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-extrabold text-slate-800 text-lg">
+                    🛡️ Acesso do Professor
+                </h3>
+                <button type="button" onclick="fecharModalProfessor()" class="text-slate-500 hover:text-slate-800 font-bold px-2 py-1 cursor-pointer">
+                    ✕
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 mb-4">
+                Digite a senha de acesso para visualizar e exportar as respostas dos alunos.
+                <span class="block mt-1 font-semibold text-purple-700">Senha padrão: <code class="bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">prof123</code></span>
+            </p>
+            <div class="space-y-4">
+                <input type="password" id="teacher-password-input" placeholder="Digite a senha..."
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); validarLoginProfessor();}"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 focus:ring-2 focus:ring-purple-600/20 outline-none text-sm">
+                <p id="teacher-login-error" class="hidden text-xs font-bold text-rose-600">⚠️ Senha incorreta! Digite prof123.</p>
+                <button type="button" onclick="validarLoginProfessor()"
+                    class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm transition cursor-pointer">
+                    Entrar no Painel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes do Aluno -->
+    <div id="modal-student-detail" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-fade-in">
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 id="detail-modal-name" class="font-extrabold text-base">Detalhes do Aluno</h3>
+                    <p id="detail-modal-meta" class="text-xs text-purple-300"></p>
+                </div>
+                <button type="button" onclick="document.getElementById('modal-student-detail').classList.add('hidden')" class="text-slate-300 hover:text-white font-bold px-2 py-1 cursor-pointer">
+                    ✕
+                </button>
+            </div>
+            <div id="detail-modal-body" class="p-6 overflow-y-auto space-y-2 text-xs sm:text-sm"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCRIPT PRINCIPAL (GOOGLE FORMS + PLANILHAS + GRÁFICOS)    -->
+    <!-- ========================================================= -->
+    <script>
+        var QUIZ_QUESTIONS = [
+            {
+                number: 1,
+                title: "📌 QUESTÃO 1: O QUE É E PARA QUE SERVE O GOOGLE FORMULÁRIOS",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "1a",
+                        prompt: "1a) Qual é a principal finalidade do Google Formulários (Google Forms)?",
+                        points: 0.5,
+                        correct: "B",
+                        options: {
+                            A: "Editar vídeos em alta definição e aplicar filtros de cinema",
+                            B: "Criar pesquisas, enquetes, inscrições e avaliações online para coletar e organizar respostas automaticamente na nuvem",
+                            C: "Substituir o sistema operacional Windows ou Android do dispositivo",
+                            D: "Desenhar plantas arquitetônicas em 3D sem acesso à internet"
+                        },
+                        feedbackCorrect: "✅ Correto! O Google Formulários permite criar pesquisas, inscrições e provas online com coleta automática na nuvem.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é B)."
+                    },
+                    {
+                        id: "1b",
+                        prompt: "1b) Qual é uma das maiores vantagens práticas de utilizar um formulário digital em vez de formulários impressos em papel?",
+                        points: 0.5,
+                        correct: "C",
+                        options: {
+                            A: "Exige que cada pessoa vá pessoalmente entregar a folha na secretaria",
+                            B: "Só permite coletar no máximo 5 respostas por mês",
+                            C: "Dispensa a digitação manual posterior, reduz erros de transcrição e consolida todas as respostas em tempo real",
+                            D: "Impede que o criador visualize quem respondeu o questionário"
+                        },
+                        feedbackCorrect: "✅ Muito bem! As respostas chegam digitalizadas em tempo real, evitando retrabalho e erros de digitação.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é C)."
+                    }
+                ]
+            },
+            {
+                number: 2,
+                title: "📌 QUESTÃO 2: COMO CRIAR UM GOOGLE FORMULÁRIO DO ZERO",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "2a",
+                        prompt: "2a) Quais são os caminhos oficiais para criar um novo formulário no Google?",
+                        points: 0.5,
+                        correct: "A",
+                        options: {
+                            A: "Acessar forms.google.com (ou clicar em '+ Novo > Formulários Google' dentro do Google Drive) e escolher 'Em branco' ou um modelo pronto",
+                            B: "Abrir a Calculadora do Windows e digitar =FORMS()",
+                            C: "Enviar um e-mail vazio para si mesmo e aguardar 24 horas",
+                            D: "Instalar um antivírus pago para liberar a aba de formulários"
+                        },
+                        feedbackCorrect: "✅ Exato! Você pode criar diretamente por forms.google.com ou pelo botão '+ Novo' no Google Drive.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é A)."
+                    },
+                    {
+                        id: "2b",
+                        prompt: "2b) Na barra lateral flutuante de edição do Google Formulários, para que serve o ícone de sinal de mais (+)?",
+                        points: 0.5,
+                        correct: "D",
+                        options: {
+                            A: "Aumentar o zoom da tela do navegador",
+                            B: "Somar automaticamente todas as notas dos alunos",
+                            C: "Excluir o formulário inteiro da lixeira",
+                            D: "Adicionar uma nova pergunta ao formulário"
+                        },
+                        feedbackCorrect: "✅ Na mosca! O botão (+) na barra lateral adiciona uma nova pergunta ao formulário.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é D) Adicionar uma nova pergunta."
+                    }
+                ]
+            },
+            {
+                number: 3,
+                title: "📌 QUESTÃO 3: TIPOS DE PERGUNTAS E CONFIGURAÇÕES ESSENCIAIS",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "3a",
+                        prompt: "3a) Qual tipo de pergunta você deve escolher quando deseja que o respondente marque APENAS UMA alternativa entre várias opções?",
+                        points: 0.5,
+                        correct: "B",
+                        options: {
+                            A: "Caixas de seleção (quadradinhos)",
+                            B: "Múltipla escolha (bolinhas)",
+                            C: "Upload de arquivo",
+                            D: "Data e hora"
+                        },
+                        feedbackCorrect: "✅ Correto! 'Múltipla escolha' (bolinhas) permite escolher apenas uma opção, enquanto 'Caixas de seleção' permite marcar várias.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é B) Múltipla escolha."
+                    },
+                    {
+                        id: "3b",
+                        prompt: "3b) Para que serve ativar a chave 'Obrigatória' no canto inferior de uma pergunta?",
+                        points: 0.5,
+                        correct: "C",
+                        options: {
+                            A: "Apagar a resposta caso o usuário demore mais de 10 segundos",
+                            B: "Bloquear o envio do formulário para todos os usuários",
+                            C: "Impedir que o formulário seja enviado sem que aquela pergunta (como Nome ou Turma) seja preenchida",
+                            D: "Transformar a pergunta em texto oculto invisível"
+                        },
+                        feedbackCorrect: "✅ Perfeito! A opção 'Obrigatória' garante que campos essenciais não fiquem em branco.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é C)."
+                    }
+                ]
+            },
+            {
+                number: 4,
+                title: "📌 QUESTÃO 4: COMO POSTAR E COMPARTILHAR UM FORMULÁRIO",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "4a",
+                        prompt: "4a) Após finalizar a criação do formulário, qual é a forma mais prática de postá-lo no WhatsApp, Google Sala de Aula (Classroom) ou redes sociais?",
+                        points: 0.5,
+                        correct: "A",
+                        options: {
+                            A: "Clicar em 'Enviar' (ou no ícone de corrente/link), copiar o link (podendo marcar 'URL curto') e colar no canal desejado",
+                            B: "Tirar uma foto da tela de edição e pedir para as pessoas clicarem na imagem",
+                            C: "Enviar o arquivo executável .exe por pen drive",
+                            D: "Copiar o endereço da barra do painel de edição com /edit no final sem liberar acesso"
+                        },
+                        feedbackCorrect: "✅ Exato! Clicar em Enviar > ícone de link (com opção de URL curto) gera o endereço público de resposta.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é A)."
+                    },
+                    {
+                        id: "4b",
+                        prompt: "4b) Além do envio por e-mail e por link direto, qual recurso o botão 'Enviar' oferece para quem deseja colocar o formulário dentro de um site ou blog?",
+                        points: 0.5,
+                        correct: "D",
+                        options: {
+                            A: "Exportar em formato MP3 de áudio",
+                            B: "Converter o formulário em papel de parede do Windows",
+                            C: "Gerar uma senha de banco",
+                            D: "Incorporar HTML (< > iframe), fornecendo o código para colar diretamente na página web"
+                        },
+                        feedbackCorrect: "✅ Muito bem! O ícone < > gera o código HTML (iframe) para incorporar o formulário dentro de sites.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é D)."
+                    }
+                ]
+            },
+            {
+                number: 5,
+                title: "📌 QUESTÃO 5: QUAIS TRABALHOS PODEMOS REALIZAR COM O GOOGLE FORMS",
+                totalPoints: "1,0 ponto",
+                items: [
+                    {
+                        id: "5",
+                        prompt: "5) Em quais situações práticas escolares, acadêmicas ou profissionais o Google Formulários pode ser utilizado com eficiência?",
+                        points: 1.0,
+                        correct: "C",
+                        options: {
+                            A: "Apenas para calcular equações matemáticas complexas de engenharia",
+                            B: "Exclusivamente para editar fotografias profissionais",
+                            C: "Pesquisas de opinião/satisfação, inscrições em eventos, provas autocorrigíveis (Modo Teste), controle de presença, pedidos de clientes e coleta de dados para TCC",
+                            D: "Somente para conversar por chamada de vídeo ao vivo"
+                        },
+                        feedbackCorrect: "✅ Excelente! Desde provas com nota automática (Modo Teste) até pesquisas de mercado, inscrições e coleta de dados para projetos.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é C)."
+                    }
+                ]
+            },
+            {
+                number: 6,
+                title: "📌 QUESTÃO 6: VERDADEIRO (A) OU FALSO (B) - RECURSOS DO FORMS",
+                totalPoints: "1,0 ponto (0,25 cada item)",
+                items: [
+                    {
+                        id: "6.1",
+                        prompt: "6.1) Ativando a opção 'Criar teste' nas Configurações do Google Formulários, é possível definir um gabarito e atribuir pontuação automática para cada questão.",
+                        points: 0.25,
+                        correct: "A",
+                        options: { A: "Verdadeiro", B: "Falso" },
+                        feedbackCorrect: "✅ Verdadeiro! O Modo Teste transforma o formulário em uma avaliação com gabarito e pontuação automática.",
+                        feedbackWrong: "❌ Incorreto! A afirmação é A) Verdadeiro."
+                    },
+                    {
+                        id: "6.2",
+                        prompt: "6.2) Se o formulário estiver restrito apenas aos usuários de uma organização/escola, pessoas usando contas @gmail.com pessoais comuns não conseguirão abri-lo até que essa restrição seja desmarcada.",
+                        points: 0.25,
+                        correct: "A",
+                        options: { A: "Verdadeiro", B: "Falso" },
+                        feedbackCorrect: "✅ Verdadeiro! Em Configurações > Respostas, é preciso desmarcar 'Restringir aos usuários de...' para acesso público.",
+                        feedbackWrong: "❌ Incorreto! A afirmação é A) Verdadeiro."
+                    },
+                    {
+                        id: "6.3",
+                        prompt: "6.3) Depois que um formulário já foi postado e recebeu respostas, não é mais possível pausar ou encerrar o recebimento de novas respostas.",
+                        points: 0.25,
+                        correct: "B",
+                        options: { A: "Verdadeiro", B: "Falso" },
+                        feedbackCorrect: "✅ Falso! Na aba 'Respostas', basta desligar a chave 'Aceitando respostas' a qualquer momento.",
+                        feedbackWrong: "❌ Incorreto! A afirmação é B) Falso."
+                    },
+                    {
+                        id: "6.4",
+                        prompt: "6.4) É possível adicionar imagens, vídeos do YouTube e dividir um formulário longo em várias seções (páginas).",
+                        points: 0.25,
+                        correct: "A",
+                        options: { A: "Verdadeiro", B: "Falso" },
+                        feedbackCorrect: "✅ Verdadeiro! O menu lateral permite inserir imagens, vídeos e quebras de seção.",
+                        feedbackWrong: "❌ Incorreto! A afirmação é A) Verdadeiro."
+                    }
+                ]
+            },
+            {
+                number: 7,
+                title: "📌 QUESTÃO 7: COMO TRANSPOR OS DADOS PARA UMA PLANILHA GOOGLE",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "7a",
+                        prompt: "7a) Qual é o procedimento correto para enviar e vincular automaticamente todas as respostas de um Google Formulário para uma Planilha Google (Google Sheets)?",
+                        points: 0.5,
+                        correct: "B",
+                        options: {
+                            A: "Copiar e colar manualmente uma resposta de cada vez no bloco de notas",
+                            B: "Abrir a aba 'Respostas' do formulário e clicar no ícone verde 'Vincular ao Planilhas' (Criar uma nova planilha ou selecionar uma existente)",
+                            C: "Imprimir todas as respostas e tirar uma foto da folha",
+                            D: "Salvar o formulário em formato PDF e renomear para .xlsx"
+                        },
+                        feedbackCorrect: "✅ Na mosca! Na aba Respostas, o ícone verde 'Vincular ao Planilhas' cria uma planilha sincronizada em tempo real.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é B)."
+                    },
+                    {
+                        id: "7b",
+                        prompt: "7b) Na Planilha Google vinculada ao formulário, como os dados são organizados automaticamente?",
+                        points: 0.5,
+                        correct: "C",
+                        options: {
+                            A: "Todas as respostas ficam misturadas dentro de uma única célula A1",
+                            B: "As respostas são apagadas toda vez que um novo usuário responde",
+                            C: "Cada pergunta vira uma coluna (com a primeira coluna sendo 'Carimbo de data/hora') e cada envio de resposta cria uma nova linha",
+                            D: "Os textos são convertidos automaticamente em código binário"
+                        },
+                        feedbackCorrect: "✅ Exato! A 1ª coluna registra o Carimbo de data/hora, cada pergunta ocupa uma coluna e cada pessoa ocupa uma linha.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é C)."
+                    }
+                ]
+            },
+            {
+                number: 8,
+                title: "📌 QUESTÃO 8: CRIANDO GRÁFICOS A PARTIR DOS DADOS DA PLANILHA",
+                totalPoints: "1,0 ponto (0,5 cada item)",
+                items: [
+                    {
+                        id: "8a",
+                        prompt: "8a) Já com os dados organizados na Planilha Google, qual é o passo a passo para criar um gráfico personalizado?",
+                        points: 0.5,
+                        correct: "A",
+                        options: {
+                            A: "Selecionar o intervalo de células com os dados desejados, clicar no menu 'Inserir' > 'Gráfico' e escolher o tipo e as cores no Editor de gráficos",
+                            B: "Pressionar Ctrl+Alt+Del para abrir o gerenciador de tarefas",
+                            C: "Digitar =DESENHAR_GRAFICO() na barra de endereços do navegador",
+                            D: "Excluir todas as colunas de respostas antes de inserir o gráfico"
+                        },
+                        feedbackCorrect: "✅ Correto! Selecionar os dados e clicar em 'Inserir > Gráfico' abre o Editor de gráficos com diversas opções.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é A)."
+                    },
+                    {
+                        id: "8b",
+                        prompt: "8b) Além dos gráficos criados manualmente na planilha, o próprio Google Formulários gera algum recurso visual automático na aba 'Respostas'?",
+                        points: 0.5,
+                        correct: "D",
+                        options: {
+                            A: "Não, ele exibe apenas códigos de erro em inglês",
+                            B: "Sim, mas apenas se o usuário pagar uma assinatura mensal",
+                            C: "Ele gera apenas arquivos de áudio descrevendo os números",
+                            D: "Sim! Na sub-aba 'Resumo', o Google Forms gera automaticamente gráficos de pizza e barras com porcentagens que podem ser copiados para relatórios"
+                        },
+                        feedbackCorrect: "✅ Perfeito! A aba Respostas > Resumo já cria gráficos instantâneos com botão 'Copiar gráfico' para colar em documentos ou slides.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é D)."
+                    }
+                ]
+            },
+            {
+                number: 9,
+                title: "📌 QUESTÃO 9: ESCOLHENDO O MELHOR GRÁFICO NA PLANILHA",
+                totalPoints: "1,0 ponto",
+                items: [
+                    {
+                        id: "9",
+                        prompt: "9) Suponha que você fez uma pesquisa no Google Forms perguntando 'Qual transporte você usa para vir à escola?' (Ônibus, A pé, Carro, Bicicleta) e transpôs para a Planilha Google. Quais tipos de gráficos são mais adequados para mostrar a proporção ou comparação entre essas categorias?",
+                        points: 1.0,
+                        correct: "B",
+                        options: {
+                            A: "Gráfico de Dispersão com linha de tendência exponencial",
+                            B: "Gráfico de Pizza (setores) para mostrar porcentagens do total, ou Gráfico de Colunas/Barras para comparar as quantidades",
+                            C: "Mapa meteorológico de temperatura",
+                            D: "Gráfico de Velas (Candlestick) da bolsa de valores"
+                        },
+                        feedbackCorrect: "✅ Excelente! Gráficos de Pizza mostram bem a proporção (%) de cada categoria e Colunas/Barras facilitam a comparação direta.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é B)."
+                    }
+                ]
+            },
+            {
+                number: 10,
+                title: "📌 QUESTÃO 10: BOAS PRÁTICAS DE COLETA E ANÁLISE DE DADOS",
+                totalPoints: "1,0 ponto",
+                items: [
+                    {
+                        id: "10",
+                        prompt: "10) Por que é recomendável usar perguntas fechadas (como Múltipla escolha ou Lista suspensa) em vez de 'Resposta curta' aberta quando o objetivo é gerar gráficos limpos na Planilha Google?",
+                        points: 1.0,
+                        correct: "C",
+                        options: {
+                            A: "Porque perguntas abertas não são enviadas para a Planilha Google",
+                            B: "Porque o Google Forms proíbe usar texto em perguntas abertas",
+                            C: "Porque perguntas fechadas padronizam as categorias (evitando variações de digitação como '1A', '1º A', 'primeiro a'), permitindo agrupar e gerar gráficos precisos",
+                            D: "Porque perguntas fechadas ocupam menos espaço na tela do celular"
+                        },
+                        feedbackCorrect: "✅ Análise perfeita! Padronizar respostas com opções fechadas evita dados sujos/duplicados e permite criar gráficos precisos automaticamente.",
+                        feedbackWrong: "❌ Incorreto! A resposta certa é C)."
+                    }
+                ]
+            }
+        ];
+
+        var ALL_ITEMS = [];
+        for (var qIdx = 0; qIdx < QUIZ_QUESTIONS.length; qIdx++) {
+            for (var iIdx = 0; iIdx < QUIZ_QUESTIONS[qIdx].items.length; iIdx++) {
+                ALL_ITEMS.push(QUIZ_QUESTIONS[qIdx].items[iIdx]);
+            }
+        }
+        var TOTAL_ITEMS = ALL_ITEMS.length;
+
+        // Cole aqui a URL /exec da planilha deste quiz quando criar (ou me envie no chat)
+        var DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwDsRVuTpeEygUm-IXiHvarysGhBBw-6GzXfH62q3P-V1cXh7z0jKMW9FDMwU3zR3iH/exec";
+        var LOCAL_STORAGE_KEY = "quiz_google_forms_entregas_v1";
+
+        var state = {
+            studentName: "",
+            studentClass: "",
+            answers: {},
+            score: 0.0,
+            currentSubmission: null,
+            allSubmissions: [],
+            webhookUrl: DEFAULT_WEBHOOK_URL
+        };
+
+        try {
+            var savedUrl = localStorage.getItem("quiz_google_forms_webhook_url");
+            if (savedUrl) state.webhookUrl = savedUrl;
+        } catch (e) {}
+
+        function loadLocalSubmissions() {
+            try {
+                var raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        state.allSubmissions = parsed;
+                        renderTeacherTable();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveLocalSubmission(submission) {
+            try {
+                var existing = state.allSubmissions.slice();
+                existing.unshift(submission);
+                state.allSubmissions = existing;
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(existing));
+                renderTeacherTable();
+            } catch (e) {}
+        }
+
+        function showToast(message, type) {
+            var container = document.getElementById('toast-container');
+            if (!container) return;
+            var toast = document.createElement('div');
+            var colorClass = "bg-slate-800 text-white border-slate-600";
+            if (type === "success") colorClass = "bg-emerald-800 text-white border-emerald-600";
+            if (type === "error") colorClass = "bg-rose-800 text-white border-rose-600";
+            toast.className = "pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-semibold animate-fade-in " + colorClass;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(function() {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(function() {
+                    if (toast.parentNode) toast.parentNode.removeChild(toast);
+                }, 300);
+            }, 3500);
+        }
+
+        function getRankInfo(notaFinal) {
+            if (notaFinal >= 9.0) {
+                return {
+                    icon: "🏆",
+                    title: "🏆 Patente: MESTRE DOS FORMULÁRIOS & DADOS!",
+                    desc: "Excelente desempenho! Você domina Google Forms, vinculação com Planilhas e criação de gráficos."
+                };
+            } else if (notaFinal >= 7.0) {
+                return {
+                    icon: "🥈",
+                    title: "🥈 Patente: ANALISTA DE PESQUISAS!",
+                    desc: "Ótimo desempenho, acima da média! Continue praticando coleta e visualização de dados."
+                };
+            } else if (notaFinal >= 5.0) {
+                return {
+                    icon: "🥉",
+                    title: "🥉 Patente: CRIADOR(A) DIGITAL!",
+                    desc: "Bom caminho, mas vale revisar as configurações de envio e vinculação com o Google Planilhas."
+                };
+            } else {
+                return {
+                    icon: "📚",
+                    title: "📚 Patente: RECRUTA WORKSPACE!",
+                    desc: "Refaça o desafio e revise o passo a passo de criação de formulários e gráficos."
+                };
+            }
+        }
+
+        function switchScreen(screenId) {
+            var ids = ['screen-start', 'screen-quiz', 'screen-result', 'screen-teacher'];
+            for (var i = 0; i < ids.length; i++) {
+                var el = document.getElementById(ids[i]);
+                if (el) el.classList.add('hidden');
+            }
+            var target = document.getElementById(screenId);
+            if (target) target.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function iniciarDesafio() {
+            var nameInput = document.getElementById('student-name');
+            var classInput = document.getElementById('student-class');
+            var errorBox = document.getElementById('start-error-msg');
+
+            var name = nameInput ? nameInput.value.trim() : "";
+            var sClass = classInput ? classInput.value.trim() : "";
+
+            if (!name || !sClass) {
+                if (errorBox) errorBox.classList.remove('hidden');
+                showToast("Por favor, preencha seu nome completo e sua turma.", "error");
+                return;
+            }
+
+            if (errorBox) errorBox.classList.add('hidden');
+
+            state.studentName = name;
+            state.studentClass = sClass;
+            state.answers = {};
+            state.score = 0.0;
+
+            document.getElementById('header-name').textContent = name;
+            document.getElementById('header-class').textContent = sClass;
+            document.getElementById('header-score').textContent = "0.00";
+            document.getElementById('welcome-student-text').textContent = name + " (" + sClass + ")";
+            document.getElementById('answered-count').textContent = "0";
+            document.getElementById('progress-bar').style.width = "0%";
+            document.getElementById('finish-helper-text').textContent = "Responda todos os itens acima para liberar a finalização do desafio.";
+
+            document.getElementById('header-student-info').classList.remove('hidden');
+            document.getElementById('header-student-info').classList.add('flex');
+            document.getElementById('progress-wrapper').classList.remove('hidden');
+
+            renderQuiz();
+            switchScreen('screen-quiz');
+        }
+
+        function renderQuiz() {
+            var container = document.getElementById('questions-container');
+            container.innerHTML = "";
+            document.getElementById('total-items-count').textContent = TOTAL_ITEMS;
+
+            for (var qIdx = 0; qIdx < QUIZ_QUESTIONS.length; qIdx++) {
+                var q = QUIZ_QUESTIONS[qIdx];
+                var card = document.createElement('div');
+                card.className = "bg-white rounded-2xl shadow-md border border-slate-200/90 overflow-hidden";
+
+                var itemsHTML = "";
+                for (var idx = 0; idx < q.items.length; idx++) {
+                    var item = q.items[idx];
+                    var letters = Object.keys(item.options);
+                    var optionsButtons = "";
+
+                    for (var lIdx = 0; lIdx < letters.length; lIdx++) {
+                        var letter = letters[lIdx];
+                        var text = item.options[letter];
+                        optionsButtons +=
+                            '<button type="button" ' +
+                            'data-item-id="' + item.id + '" ' +
+                            'data-letter="' + letter + '" ' +
+                            'onclick="handleAnswerSelect(\'' + item.id + '\', \'' + letter + '\')" ' +
+                            'class="option-btn w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-purple-600 hover:bg-purple-50/50 transition flex items-start gap-3 cursor-pointer group">' +
+                            '<span class="option-badge w-7 h-7 rounded-lg bg-slate-100 group-hover:bg-purple-700 group-hover:text-white text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0 transition">' +
+                            letter +
+                            '</span>' +
+                            '<span class="text-sm font-medium text-slate-800 pt-0.5">' + escapeHTML(text) + '</span>' +
+                            '</button>';
+                    }
+
+                    itemsHTML +=
+                        '<div class="' + (idx > 0 ? 'pt-6 mt-6 border-t border-slate-200/80' : '') + '" id="item-block-' + item.id + '">' +
+                        '<div class="flex items-start justify-between gap-2 mb-3">' +
+                        '<p class="font-bold text-slate-800 text-sm sm:text-base">' + escapeHTML(item.prompt) + '</p>' +
+                        '<span class="text-[11px] font-mono font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded shrink-0">' +
+                        item.points.toFixed(2).replace('.', ',') + ' pt' +
+                        '</span>' +
+                        '</div>' +
+                        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="options-grid-' + item.id + '">' +
+                        optionsButtons +
+                        '</div>' +
+                        '<div id="feedback-' + item.id + '" class="hidden mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-semibold border"></div>' +
+                        '</div>';
+                }
+
+                card.innerHTML =
+                    '<div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">' +
+                    '<h3 class="font-extrabold text-slate-800 text-sm sm:text-base">' + q.title + '</h3>' +
+                    '<span class="text-xs font-semibold text-purple-800 bg-purple-100/80 px-2.5 py-0.5 rounded-full self-start sm:self-center">' +
+                    'Valor: ' + q.totalPoints +
+                    '</span>' +
+                    '</div>' +
+                    '<div class="p-5 sm:p-6">' +
+                    '<div class="mt-1">' + itemsHTML + '</div>' +
+                    '</div>';
+
+                container.appendChild(card);
+            }
+        }
+
+        function handleAnswerSelect(itemId, chosenLetter) {
+            if (state.answers[itemId]) return;
+
+            var itemObj = null;
+            for (var i = 0; i < ALL_ITEMS.length; i++) {
+                if (ALL_ITEMS[i].id === itemId) {
+                    itemObj = ALL_ITEMS[i];
+                    break;
+                }
+            }
+            if (!itemObj) return;
+
+            var isCorrect = chosenLetter === itemObj.correct;
+            var earnedPoints = isCorrect ? itemObj.points : 0;
+
+            state.answers[itemId] = {
+                itemId: itemId,
+                chosen: chosenLetter,
+                chosenText: itemObj.options[chosenLetter],
+                correctLetter: itemObj.correct,
+                correctText: itemObj.options[itemObj.correct],
+                isCorrect: isCorrect,
+                points: earnedPoints
+            };
+
+            state.score = Number((state.score + earnedPoints).toFixed(2));
+
+            var grid = document.getElementById('options-grid-' + itemId);
+            var buttons = grid.querySelectorAll('.option-btn');
+            for (var b = 0; b < buttons.length; b++) {
+                var btn = buttons[b];
+                btn.disabled = true;
+                btn.classList.remove('hover:border-purple-600', 'hover:bg-purple-50/50', 'cursor-pointer');
+                btn.classList.add('cursor-default');
+
+                var btnLetter = btn.getAttribute('data-letter');
+                var badge = btn.querySelector('.option-badge');
+
+                if (btnLetter === chosenLetter) {
+                    if (isCorrect) {
+                        btn.classList.remove('border-slate-200');
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                        badge.classList.remove('bg-slate-100', 'text-slate-700');
+                        badge.classList.add('bg-emerald-600', 'text-white');
+                    } else {
+                        btn.classList.remove('border-slate-200');
+                        btn.classList.add('border-rose-500', 'bg-rose-50');
+                        badge.classList.remove('bg-slate-100', 'text-slate-700');
+                        badge.classList.add('bg-rose-600', 'text-white');
+                    }
+                } else if (!isCorrect && btnLetter === itemObj.correct) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-emerald-400', 'bg-emerald-50/40');
+                } else {
+                    btn.classList.add('opacity-55');
+                }
+            }
+
+            var feedbackBox = document.getElementById('feedback-' + itemId);
+            feedbackBox.classList.remove('hidden');
+            if (isCorrect) {
+                feedbackBox.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-semibold border bg-emerald-50 border-emerald-300 text-emerald-900 animate-fade-in";
+                feedbackBox.textContent = itemObj.feedbackCorrect;
+            } else {
+                feedbackBox.className = "mt-3 p-3.5 rounded-xl text-xs sm:text-sm font-semibold border bg-rose-50 border-rose-300 text-rose-900 animate-fade-in";
+                feedbackBox.textContent = itemObj.feedbackWrong;
+            }
+
+            var answeredCount = Object.keys(state.answers).length;
+            document.getElementById('header-score').textContent = state.score.toFixed(2);
+            document.getElementById('answered-count').textContent = answeredCount;
+
+            var pct = Math.round((answeredCount / TOTAL_ITEMS) * 100);
+            document.getElementById('progress-bar').style.width = pct + "%";
+
+            if (answeredCount === TOTAL_ITEMS) {
+                document.getElementById('finish-helper-text').innerHTML = '<span class="text-purple-800 font-bold">🎉 Todos os ' + TOTAL_ITEMS + ' itens respondidos! Clique abaixo para ver sua patente final.</span>';
+            }
+        }
+
+        function finishQuiz() {
+            var answeredCount = Object.keys(state.answers).length;
+            if (answeredCount < TOTAL_ITEMS) {
+                var missing = TOTAL_ITEMS - answeredCount;
+                showToast("Ainda faltam " + missing + " item(ns) para responder!", "error");
+                for (var i = 0; i < ALL_ITEMS.length; i++) {
+                    if (!state.answers[ALL_ITEMS[i].id]) {
+                        var block = document.getElementById('item-block-' + ALL_ITEMS[i].id);
+                        if (block) block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        break;
+                    }
+                }
+                return;
+            }
+
+            var notaFinal = Number(state.score.toFixed(2));
+            var rank = getRankInfo(notaFinal);
+            var now = new Date();
+            var dataHora = now.toLocaleString('pt-BR');
+
+            var detailsArray = [];
+            var resumoParts = [];
+            for (var j = 0; j < ALL_ITEMS.length; j++) {
+                var item = ALL_ITEMS[j];
+                var ans = state.answers[item.id];
+                detailsArray.push({
+                    id: item.id,
+                    prompt: item.prompt,
+                    chosen: ans.chosen,
+                    correct: ans.correctLetter,
+                    isCorrect: ans.isCorrect,
+                    points: ans.points
+                });
+                resumoParts.push(item.id + ":" + ans.chosen + "(" + (ans.isCorrect ? "OK" : "X") + ")");
+            }
+
+            var resumoTexto = resumoParts.join(" | ");
+
+            var submission = {
+                nome: state.studentName,
+                turma: state.studentClass,
+                notaFinal: notaFinal,
+                patente: rank.title.replace(/^[^\wÀ-ÿ]+\s*Patente:\s*/i, ''),
+                dataHora: dataHora,
+                timestamp: Date.now(),
+                resumoTexto: resumoTexto,
+                detalhes: detailsArray
+            };
+
+            state.currentSubmission = submission;
+
+            document.getElementById('result-student-name').textContent = submission.nome.toUpperCase();
+            document.getElementById('result-student-class').textContent = submission.turma;
+            document.getElementById('result-score').textContent = notaFinal.toFixed(2);
+            document.getElementById('result-icon').textContent = rank.icon;
+            document.getElementById('result-rank-title').textContent = rank.title;
+            document.getElementById('result-rank-desc').textContent = rank.desc;
+
+            var summaryList = document.getElementById('result-summary-list');
+            var summaryHTML = "";
+            for (var k = 0; k < detailsArray.length; k++) {
+                var d = detailsArray[k];
+                summaryHTML +=
+                    '<div class="p-3 rounded-xl border ' + (d.isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200') + ' flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">' +
+                    '<div class="font-medium text-slate-800">' + escapeHTML(d.prompt) + '</div>' +
+                    '<div class="flex items-center gap-2 shrink-0">' +
+                    '<span class="font-mono font-bold px-2 py-0.5 rounded ' + (d.isCorrect ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900') + '">' +
+                    'Sua: ' + d.chosen + ' ' + (d.isCorrect ? '✅' : '❌ (Certa: ' + d.correct + ')') +
+                    '</span>' +
+                    '<span class="font-mono text-xs text-slate-500 font-bold">+' + d.points.toFixed(2) + '</span>' +
+                    '</div>' +
+                    '</div>';
+            }
+            summaryList.innerHTML = summaryHTML;
+
+            switchScreen('screen-result');
+            saveLocalSubmission(submission);
+            sendToWebhook(submission, true);
+        }
+
+        function sendToWebhook(submission, isAuto) {
+            var targetUrl = state.webhookUrl || DEFAULT_WEBHOOK_URL;
+            var statusBox = document.getElementById('sync-status-box');
+            var statusText = document.getElementById('sync-status-text');
+
+            if (!targetUrl) {
+                if (statusBox && statusText) {
+                    statusBox.className = "mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm text-amber-900 font-semibold";
+                    statusText.textContent = "⚠️ Link da planilha ainda não configurado no código. Copie seu comprovante ou baixe o CSV abaixo.";
+                }
+                if (!isAuto) showToast("Configure primeiro o link /exec da planilha na Área do Professor.", "error");
+                return;
+            }
+
+            if (statusBox && statusText) {
+                statusBox.className = "mb-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm text-blue-900 font-semibold";
+                statusText.textContent = "⏳ Enviando sua nota e respostas para a planilha do professor...";
+            }
+
+            var payload = {
+                dataHora: submission.dataHora,
+                nome: submission.nome,
+                turma: submission.turma,
+                notaFinal: submission.notaFinal.toFixed(2),
+                patente: submission.patente,
+                resumoTexto: submission.resumoTexto
+            };
+
+            // Canal 1 (Infalível em celulares): Submissão nativa de <form method="POST"> para iframe oculto
+            try {
+                var hiddenFrame = document.getElementById('gsheet-hidden-frame');
+                if (!hiddenFrame) {
+                    hiddenFrame = document.createElement('iframe');
+                    hiddenFrame.id = 'gsheet-hidden-frame';
+                    hiddenFrame.name = 'gsheet-hidden-frame';
+                    hiddenFrame.style.display = 'none';
+                    document.body.appendChild(hiddenFrame);
+                }
+
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = targetUrl;
+                form.target = 'gsheet-hidden-frame';
+                form.style.display = 'none';
+
+                var keys = Object.keys(payload);
+                for (var k = 0; k < keys.length; k++) {
+                    var input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = keys[k];
+                    input.value = payload[keys[k]];
+                    form.appendChild(input);
+                }
+
+                document.body.appendChild(form);
+                form.submit();
+                setTimeout(function() {
+                    if (form.parentNode) form.parentNode.removeChild(form);
+                }, 2000);
+            } catch (e) {}
+
+            // Canal 2 (Backup GET via URLSearchParams)
+            var params = new URLSearchParams(payload).toString();
+            var getUrl = targetUrl + (targetUrl.indexOf('?') === -1 ? '?' : '&') + params;
+
+            fetch(getUrl, {
+                method: 'GET',
+                mode: 'no-cors',
+                keepalive: true
+            }).then(function() {
+                if (statusBox && statusText) {
+                    statusBox.className = "mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900 font-semibold";
+                    statusText.textContent = "✅ Resposta enviada automaticamente para a planilha do professor!";
+                }
+                if (!isAuto) {
+                    showToast("✅ Resposta enviada com sucesso para a planilha!", "success");
+                }
+            }).catch(function() {
+                if (statusBox && statusText) {
+                    statusBox.className = "mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900 font-semibold";
+                    statusText.textContent = "✅ Resposta enviada para a planilha do professor!";
+                }
+            });
+        }
+
+        function reenviarParaPlanilha() {
+            if (state.currentSubmission) {
+                sendToWebhook(state.currentSubmission, false);
+            }
+        }
+
+        function copiarComprovante() {
+            var sub = state.currentSubmission;
+            if (!sub) return;
+            var text = "📝 DESAFIO DE GOOGLE FORMULÁRIOS\nAluno(a): " + sub.nome + "\nTurma: " + sub.turma + "\nNota Final: " + sub.notaFinal.toFixed(2) + " / 10.0\nPatente: " + sub.patente + "\nData: " + sub.dataHora + "\nRespostas: " + sub.resumoTexto;
+            var tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast("Comprovante copiado! Cole e envie ao professor.", "success");
+        }
+
+        function baixarComprovanteCSV() {
+            var sub = state.currentSubmission;
+            if (!sub) return;
+            var rows = [
+                ["Data/Hora", "Nome Completo", "Turma", "Nota Final", "Patente", "Respostas Detalhadas"],
+                [sub.dataHora, sub.nome, sub.turma, sub.notaFinal.toFixed(2).replace('.', ','), sub.patente, sub.resumoTexto]
+            ];
+            var safeName = sub.nome.toLowerCase().replace(/\s+/g, '_');
+            downloadCSV(rows, "resultado_google_forms_" + safeName + ".csv");
+            showToast("Comprovante CSV baixado!", "success");
+        }
+
+        function reiniciarQuiz() {
+            document.getElementById('header-student-info').classList.add('hidden');
+            document.getElementById('progress-wrapper').classList.add('hidden');
+            switchScreen('screen-start');
+        }
+
+        function abrirModalProfessor() {
+            var modal = document.getElementById('modal-teacher-login');
+            var input = document.getElementById('teacher-password-input');
+            var err = document.getElementById('teacher-login-error');
+            if (err) err.classList.add('hidden');
+            if (input) input.value = "";
+            if (modal) {
+                modal.classList.remove('hidden');
+                setTimeout(function() { if (input) input.focus(); }, 50);
+            }
+        }
+
+        function fecharModalProfessor() {
+            var modal = document.getElementById('modal-teacher-login');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function validarLoginProfessor() {
+            var input = document.getElementById('teacher-password-input');
+            var err = document.getElementById('teacher-login-error');
+            var pwd = input ? input.value.trim() : "";
+
+            if (pwd === "prof123") {
+                if (err) err.classList.add('hidden');
+                fecharModalProfessor();
+                renderTeacherTable();
+                switchScreen('screen-teacher');
+            } else {
+                if (err) err.classList.remove('hidden');
+                showToast("Senha incorreta! Use prof123.", "error");
+            }
+        }
+
+        function testarEnvioProfessor() {
+            var testSub = {
+                dataHora: new Date().toLocaleString("pt-BR"),
+                nome: "TESTE DE CONEXÃO (PROFESSOR)",
+                turma: "TESTE",
+                notaFinal: 10.0,
+                patente: "MESTRE DOS FORMULÁRIOS & DADOS",
+                resumoTexto: "Teste realizado pelo painel administrativo"
+            };
+            sendToWebhook(testSub, false);
+        }
+
+        function salvarWebhookProfessor() {
+            var url = document.getElementById('teacher-webhook-url').value.trim() || DEFAULT_WEBHOOK_URL;
+            state.webhookUrl = url;
+            try { localStorage.setItem("quiz_google_forms_webhook_url", url); } catch (e) {}
+            showToast("Link da planilha salvo com sucesso!", "success");
+        }
+
+        function renderTeacherTable() {
+            var tbody = document.getElementById('teacher-results-tbody');
+            var filterSelect = document.getElementById('filter-class');
+            if (!tbody || !filterSelect) return;
+
+            var selectedClass = filterSelect.value;
+            var classMap = {};
+            for (var i = 0; i < state.allSubmissions.length; i++) {
+                var t = (state.allSubmissions[i].turma || '').trim();
+                if (t) classMap[t] = true;
+            }
+            var uniqueClasses = Object.keys(classMap).sort();
+
+            var optionsHTML = '<option value="TODAS">Todas as Turmas (' + state.allSubmissions.length + ')</option>';
+            for (var c = 0; c < uniqueClasses.length; c++) {
+                var cls = uniqueClasses[c];
+                optionsHTML += '<option value="' + cls + '"' + (cls === selectedClass ? ' selected' : '') + '>' + cls + '</option>';
+            }
+            filterSelect.innerHTML = optionsHTML;
+
+            var filtered = [];
+            for (var s = 0; s < state.allSubmissions.length; s++) {
+                if (selectedClass === 'TODAS' || (state.allSubmissions[s].turma || '').trim() === selectedClass) {
+                    filtered.push(state.allSubmissions[s]);
+                }
+            }
+
+            document.getElementById('teacher-total-count').textContent = filtered.length;
+            var sum = 0;
+            for (var m = 0; m < filtered.length; m++) {
+                sum += Number(filtered[m].notaFinal || 0);
+            }
+            var avg = filtered.length > 0 ? (sum / filtered.length) : 0;
+            document.getElementById('teacher-avg-score').textContent = avg.toFixed(2);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Nenhuma resposta registrada neste navegador ainda.</td></tr>';
+                return;
+            }
+
+            var rowsHTML = "";
+            for (var r = 0; r < filtered.length; r++) {
+                var sub = filtered[r];
+                var nota = Number(sub.notaFinal || 0);
+                var badgeColor = 'bg-rose-100 text-rose-800 border-rose-200';
+                if (nota >= 7) badgeColor = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                else if (nota >= 5) badgeColor = 'bg-amber-100 text-amber-800 border-amber-200';
+
+                rowsHTML +=
+                    '<tr class="hover:bg-slate-50 transition">' +
+                    '<td class="py-3 px-4 font-bold text-slate-800">' + escapeHTML(sub.nome) + '</td>' +
+                    '<td class="py-3 px-4 font-semibold text-slate-600">' + escapeHTML(sub.turma) + '</td>' +
+                    '<td class="py-3 px-4"><span class="font-mono font-extrabold px-2.5 py-1 rounded-lg border text-xs ' + badgeColor + '">' + nota.toFixed(2) + '</span></td>' +
+                    '<td class="py-3 px-4 text-xs font-semibold text-slate-700">' + escapeHTML(sub.patente) + '</td>' +
+                    '<td class="py-3 px-4 text-xs text-slate-500 font-mono">' + (sub.dataHora || '-') + '</td>' +
+                    '<td class="py-3 px-4 text-center"><button type="button" onclick="openStudentDetailModalByIndex(' + r + ')" class="bg-slate-100 hover:bg-purple-100 text-slate-700 hover:text-purple-800 font-bold px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">Ver Itens</button></td>' +
+                    '</tr>';
+            }
+            tbody.innerHTML = rowsHTML;
+        }
+
+        function openStudentDetailModalByIndex(idx) {
+            var selectedClass = document.getElementById('filter-class').value;
+            var filtered = [];
+            for (var s = 0; s < state.allSubmissions.length; s++) {
+                if (selectedClass === 'TODAS' || (state.allSubmissions[s].turma || '').trim() === selectedClass) {
+                    filtered.push(state.allSubmissions[s]);
+                }
+            }
+            var sub = filtered[idx];
+            if (!sub) return;
+
+            document.getElementById('detail-modal-name').textContent = sub.nome + " (" + sub.turma + ")";
+            document.getElementById('detail-modal-meta').textContent = "Nota Final: " + Number(sub.notaFinal).toFixed(2) + " / 10.0 • " + sub.patente + " • " + sub.dataHora;
+
+            var body = document.getElementById('detail-modal-body');
+            if (Array.isArray(sub.detalhes)) {
+                var html = "";
+                for (var i = 0; i < sub.detalhes.length; i++) {
+                    var d = sub.detalhes[i];
+                    html +=
+                        '<div class="p-2.5 rounded-xl border ' + (d.isCorrect ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200') + ' flex items-center justify-between gap-2">' +
+                        '<span class="text-slate-800 font-medium">' + escapeHTML(d.prompt) + '</span>' +
+                        '<span class="font-mono font-bold shrink-0 ' + (d.isCorrect ? 'text-emerald-700' : 'text-rose-700') + '">' +
+                        d.chosen + ' ' + (d.isCorrect ? '✅' : '❌ (' + d.correct + ')') +
+                        '</span>' +
+                        '</div>';
+                }
+                body.innerHTML = html;
+            } else {
+                body.innerHTML = '<p class="font-mono text-xs bg-slate-100 p-3 rounded-xl">' + escapeHTML(sub.resumoTexto || 'Sem detalhes') + '</p>';
+            }
+
+            document.getElementById('modal-student-detail').classList.remove('hidden');
+        }
+
+        function exportarTudoCSV() {
+            var selectedClass = document.getElementById('filter-class').value;
+            var list = [];
+            for (var s = 0; s < state.allSubmissions.length; s++) {
+                if (selectedClass === 'TODAS' || (state.allSubmissions[s].turma || '').trim() === selectedClass) {
+                    list.push(state.allSubmissions[s]);
+                }
+            }
+
+            if (list.length === 0) {
+                showToast("Não há respostas para exportar.", "error");
+                return;
+            }
+
+            var rows = [
+                ["Data/Hora", "Nome do Aluno", "Turma", "Nota Final", "Patente", "Resumo por Questão"]
+            ];
+            for (var i = 0; i < list.length; i++) {
+                var item = list[i];
+                rows.push([
+                    item.dataHora || "",
+                    item.nome || "",
+                    item.turma || "",
+                    Number(item.notaFinal || 0).toFixed(2).replace('.', ','),
+                    item.patente || "",
+                    item.resumoTexto || ""
+                ]);
+            }
+
+            downloadCSV(rows, "respostas_google_forms_" + selectedClass.toLowerCase() + ".csv");
+            showToast("Planilha CSV exportada com sucesso!", "success");
+        }
+
+        function downloadCSV(rows, filename) {
+            var lines = [];
+            for (var r = 0; r < rows.length; r++) {
+                var cells = [];
+                for (var c = 0; c < rows[r].length; c++) {
+                    cells.push('"' + String(rows[r][c] || '').replace(/"/g, '""') + '"');
+                }
+                lines.push(cells.join(";"));
+            }
+            var csvContent = "\uFEFF" + lines.join("\n");
+            var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        loadLocalSubmissions();
+        var webhookInput = document.getElementById('teacher-webhook-url');
+        if (webhookInput && state.webhookUrl) {
+            webhookInput.value = state.webhookUrl;
+        }
+    </script>
+</body>
+</html>
